@@ -36,9 +36,9 @@ async function initSetup() {
   // If no breakout number in URL, check the API for the current user's breakout assignment
   if (breakoutNum === null) {
     try {
-      const resp = await fetch(
-        `https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/rooms/breakouts?room=${baseProjectId}&user=${sessionStorage.getItem("email")}`,
-      );
+      const resp = await CS.api.fetch("rooms.breakouts", {
+        query: { room: baseProjectId, user: sessionStorage.getItem("email") },
+      });
       if (resp.ok) {
         const breakoutdata = await resp.json();
         if (
@@ -60,10 +60,9 @@ async function initSetup() {
 
   let sharedVc = false;
   try {
-    const sharedVcResp = await fetch(
-      `https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/rooms/breakouts` +
-        `?room=${baseProjectId}&batch=${encodeURIComponent(sessionStorage.getItem("email") || "")}`,
-    );
+    const sharedVcResp = await CS.api.fetch("rooms.breakouts", {
+      query: { room: baseProjectId, batch: sessionStorage.getItem("email") || "" },
+    });
     if (sharedVcResp.ok) {
       const sharedVcJson = await sharedVcResp.json();
       sharedVc = Boolean(sharedVcJson.shared_vc);
@@ -88,10 +87,8 @@ async function initSetup() {
     `shared_vc=${sharedVc}, chimeRoomId=${window.chimeRoomId}, vmRoomId=${roomId}`,
   );
 
-  ablyInstance = new Ably.Realtime({
-    authUrl:
-      "https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/ablyToken?name=" +
-      sessionStorage.getItem("name"),
+  ablyInstance = CS.realtime.createClient({
+    name: String(sessionStorage.getItem("name")),
   });
 
   window.messagingConnected = new Promise((resolve) => {
@@ -178,12 +175,10 @@ window.messagingReady.then(() => {
   const loadInitialMessages = async () => {
     try {
       const projectId = urlParams.get("project");
-      const response = await fetch(
-        `https://lo4iehk4j4.execute-api.us-east-2.amazonaws.com/messages/RetrieveMessage?id=${projectId}&breakout_id=${breakoutId}`,
-        {
-          method: "GET",
-        },
-      );
+      const response = await CS.api.fetch("messages.list", {
+        method: "GET",
+        query: { id: projectId, breakout_id: breakoutId },
+      });
 
       if (response.ok) {
         const messages = await response.json();
@@ -596,8 +591,8 @@ window.messagingReady.then(() => {
 
     isoDate = date.toISOString();
     console.log(breakoutId);
-    await fetch(
-      "https://lo4iehk4j4.execute-api.us-east-2.amazonaws.com/messages/addMessage",
+    await CS.api.fetch(
+      "messages.add",
       {
         method: "POST",
         headers: {
@@ -635,8 +630,8 @@ window.messagingReady.then(() => {
       user: sessionStorage.getItem("email"),
       task_id: taskId || null,
     };
-    const response = await fetch(
-      "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/task-chat/share",
+    const response = await CS.api.fetch(
+      "tasks.chatShare",
       {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },

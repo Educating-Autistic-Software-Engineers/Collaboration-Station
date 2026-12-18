@@ -239,7 +239,7 @@ const queryString = window.location.search;
 const urlParams = new URLSearchParams(queryString);
 const username = urlParams.get('name').toString();
 
-//const client = new Realtime({ authUrl: "https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/ablyToken?name=" + username});
+//const client = new Realtime({ authUrl: CS.api.url("realtime.token") + "?name=" + username});
 //const spaces = new Spaces(client2);
 
 /*

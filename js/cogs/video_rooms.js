@@ -4,37 +4,6 @@ if (!uid) {
   sessionStorage.setItem("uid", uid);
 }
 sessionStorage.setItem("ChimeRecord", false);
-function buildRoomDbUrl(extraParams = {}) {
-  const url = new URL(
-    "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/roomDB",
-  );
-  url.searchParams.set("user", sessionStorage.getItem("email") || "");
-  url.searchParams.set("token", sessionStorage.getItem("token") || "");
-
-  const normalizedParams = { ...extraParams };
-  const normalizedRoomId =
-    normalizedParams.roomId ??
-    normalizedParams.roomID ??
-    normalizedParams.room_id ??
-    normalizedParams.baseRoomId ??
-    normalizedParams.baseRoomid;
-
-  if (normalizedRoomId !== undefined && normalizedRoomId !== null) {
-    normalizedParams.roomId = normalizedRoomId;
-    delete normalizedParams.roomID;
-    delete normalizedParams.room_id;
-    delete normalizedParams.baseRoomId;
-    delete normalizedParams.baseRoomid;
-  }
-
-  Object.entries(normalizedParams).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      url.searchParams.set(key, String(value));
-    }
-  });
-
-  return url.toString();
-}
 
 let token = null;
 let client;
@@ -197,15 +166,15 @@ let joinRoomInit = async () => {
 
     if (numMembers === 0) {
       // You are the first person in — create a new meeting.
-      const createResponse = await fetch(
-        "https://peagtcdu93.execute-api.us-east-2.amazonaws.com/Stage1/create-meeting",
+      const createResponse = await CS.api.fetch(
+        "meetings.create",
         { method: "POST", headers: {} },
       );
       const createData = await createResponse.json();
       meetingId = createData.Meeting.MeetingId;
       console.log("CREATED MEETING", createData);
 
-      await fetch(buildRoomDbUrl(), {
+      await CS.api.fetch("rooms", {
         method: "PUT",
         headers: { Accept: "*/*" },
         body: JSON.stringify({
@@ -215,7 +184,8 @@ let joinRoomInit = async () => {
       });
     } else {
       // Others are already present — look up the existing meeting ID from DB.
-      const response = await fetch(buildRoomDbUrl({ roomId: chimeRoomId }), {
+      const response = await CS.api.fetch("rooms", {
+        query: { roomId: chimeRoomId },
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
@@ -227,8 +197,8 @@ let joinRoomInit = async () => {
 
     // Call backend to join meeting
     try {
-      const response = await fetch(
-        "https://peagtcdu93.execute-api.us-east-2.amazonaws.com/Stage1/join-meeting",
+      const response = await CS.api.fetch(
+        "meetings.join",
         {
           method: "POST",
           headers: {

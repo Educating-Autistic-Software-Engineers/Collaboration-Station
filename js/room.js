@@ -27,38 +27,6 @@ function updateProjectIdDisplay(roomId) {
   else projectIdChip.textContent = `Project: ChimeId -- ${roomId}-- ${chimeId}`;
 }
 
-function buildRoomDbUrl(extraParams = {}) {
-  const url = new URL(
-    "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/roomDB",
-  );
-  url.searchParams.set("user", sessionStorage.getItem("email") || "");
-  url.searchParams.set("token", sessionStorage.getItem("token") || "");
-
-  // Normalize room-id aliases so all callers build the same room lookup URL.
-  const normalizedParams = { ...extraParams };
-  const normalizedRoomId =
-    normalizedParams.roomId ??
-    normalizedParams.roomID ??
-    normalizedParams.room_id ??
-    normalizedParams.baseRoomId ??
-    normalizedParams.baseRoomid;
-
-  if (normalizedRoomId !== undefined && normalizedRoomId !== null) {
-    normalizedParams.roomId = normalizedRoomId;
-    delete normalizedParams.roomID;
-    delete normalizedParams.room_id;
-    delete normalizedParams.baseRoomId;
-    delete normalizedParams.baseRoomid;
-  }
-
-  Object.entries(normalizedParams).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      url.searchParams.set(key, String(value));
-    }
-  });
-
-  return url.toString();
-}
 window.roomMembersData = {
   registered: [],
   present: [],
@@ -67,8 +35,6 @@ window.roomMembersData = {
   tasks: [],
 };
 window.getRoomMembersData = () => window.roomMembersData;
-const LOG_ENDPOINT =
-  "https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/blockPlacement";
 
 const messagesContainer = document.getElementById("messages");
 const memberContainer = document.getElementById("members__container");
@@ -231,7 +197,7 @@ function setSpeakerSpotlightEnabled(enabled) {
 function postWorkspaceLogEvent(type, extraData = {}) {
   const payload = buildWorkspaceLogEvent(type, extraData);
   try {
-    fetch(LOG_ENDPOINT, {
+    CS.api.fetch("logs.workspace", {
       method: "POST",
       body: JSON.stringify(payload),
     }).catch((err) => {
@@ -308,7 +274,7 @@ if (roomId == null) {
 }
 
 async function load() {
-  const response = await fetch(buildRoomDbUrl());
+  const response = await CS.api.fetch("rooms");
   const roomsData = await response.json();
   const rooms = roomsData.requests;
   for (let room of rooms) {
@@ -351,7 +317,7 @@ async function addMemberToProject() {
   }
 
   // Add user to room
-  await fetch(buildRoomDbUrl(), {
+  await CS.api.fetch("rooms", {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -365,8 +331,8 @@ async function addMemberToProject() {
   //TODO Add base room ID
   const [baseRoomId, breakoutId] = roomId.split(":");
   // Add room to user's projects
-  await fetch(
-    "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/register",
+  await CS.api.fetch(
+    "users",
     {
       method: "PATCH",
       headers: {
@@ -439,19 +405,7 @@ setInterval(() => {
 
 // Member autocomplete
 async function initAddMemberAutocomplete() {
-  const getAllItemsUrl = new URL(
-    "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/getAllItems",
-  );
-  getAllItemsUrl.searchParams.set(
-    "email",
-    sessionStorage.getItem("email") || "",
-  );
-  getAllItemsUrl.searchParams.set(
-    "token",
-    sessionStorage.getItem("token") || "",
-  );
-
-  const resp = await fetch(getAllItemsUrl.toString());
+  const resp = await CS.api.fetch("users.list");
   const data = await resp.json();
 
   POTENTIAL_MEMBERS = data.requests;
@@ -533,9 +487,9 @@ async function refreshMembers() {
     try {
       console.log("base : " + baseRoomId);
       console.log(roomId);
-      const tasksResp = await fetch(buildRoomDbUrl({ roomId: baseRoomId }));
-      const resp = await fetch(buildRoomDbUrl({ roomId }));
-      const Bresp = await fetch(buildRoomDbUrl({ roomId: baseRoomId }));
+      const tasksResp = await CS.api.fetch("rooms", { query: { roomId: baseRoomId } });
+      const resp = await CS.api.fetch("rooms", { query: { roomId } });
+      const Bresp = await CS.api.fetch("rooms", { query: { roomId: baseRoomId } });
       if (Bresp.ok) {
         let backupData = await Bresp.json();
         console.log(backupData.request);
@@ -563,7 +517,7 @@ async function refreshMembers() {
               console.warn("register from data.editors");
             } else {
               //console.warn("No Users Found");
-              //const Bresp = await fetch(buildRoomDbUrl({ roomId: baseRoomId }));
+              //const Bresp = await CS.api.fetch("rooms", { query: { roomId: baseRoomId } });
 
               console.warn("grabbed from baseEditor");
             }
@@ -933,14 +887,5 @@ window.addEventListener("beforeunload", () => {
     page: "room.html",
   });
 
-  if (navigator.sendBeacon) {
-    navigator.sendBeacon(LOG_ENDPOINT, JSON.stringify(payload));
-    return;
-  }
-
-  fetch(LOG_ENDPOINT, {
-    method: "POST",
-    body: JSON.stringify(payload),
-    keepalive: true,
-  }).catch(() => {});
+  CS.api.beacon("logs.workspace", JSON.stringify(payload));
 });

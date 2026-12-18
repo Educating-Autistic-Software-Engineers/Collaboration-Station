@@ -17,37 +17,6 @@ function parseProjectList(projects) {
   );
 }
 
-function buildRoomDbUrl(extraParams = {}) {
-  const url = new URL(
-    "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/roomDB",
-  );
-  url.searchParams.set("user", sessionStorage.getItem("email") || "");
-  url.searchParams.set("token", sessionStorage.getItem("token") || "");
-
-  const normalizedParams = { ...extraParams };
-  const normalizedRoomId =
-    normalizedParams.roomId ??
-    normalizedParams.roomID ??
-    normalizedParams.room_id ??
-    normalizedParams.baseRoomId ??
-    normalizedParams.baseRoomid;
-
-  if (normalizedRoomId !== undefined && normalizedRoomId !== null) {
-    normalizedParams.roomId = normalizedRoomId;
-    delete normalizedParams.roomID;
-    delete normalizedParams.room_id;
-    delete normalizedParams.baseRoomId;
-    delete normalizedParams.baseRoomid;
-  }
-
-  Object.entries(normalizedParams).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      url.searchParams.set(key, String(value));
-    }
-  });
-
-  return url.toString();
-}
 
 // Configure names/emails that should not be clickable in the user list
 // You can override by setting window.NON_TOGGLEABLE_USERS = ['Name', 'email@example.com'] before load()
@@ -72,7 +41,7 @@ async function load() {
 // Fetch all rooms from the API
 async function fetchRooms() {
   try {
-    const response = await fetch(buildRoomDbUrl());
+    const response = await CS.api.fetch("rooms");
     const roomsData = await response.json();
     const rooms = roomsData.requests;
     for (let room of rooms) {
@@ -88,9 +57,9 @@ async function fetchRooms() {
 async function fetchUserProjects() {
   try {
     const password = sessionStorage.getItem("password");
-    const response = await fetch(
-      `https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/register?email=${targetEmail}&password=${password}`,
-    );
+    const response = await CS.api.fetch("users", {
+      query: { email: targetEmail, password },
+    });
     const data = await response.json();
     roomList = parseProjectList(data.projects);
   } catch (error) {
@@ -143,10 +112,11 @@ function createProjectElement(project) {
   projectCard.onclick = () => selectProject(project.room_id);
 
   // Fetch and set background image
-  fetch(`https://d3pl0tx5n82s71.cloudfront.net/${project.room_id}.png`)
+  const thumbnailUrl = CS.assets.thumbnailUrl(project.room_id);
+  fetch(thumbnailUrl)
     .then((response) => {
       if (response.ok) {
-        projectCard.style.backgroundImage = `url(https://d3pl0tx5n82s71.cloudfront.net/${project.room_id}.png)`;
+        projectCard.style.backgroundImage = `url(${thumbnailUrl})`;
         projectCard.style.backgroundSize = "cover";
         projectCard.style.backgroundPosition = "center";
       } else {
@@ -204,7 +174,7 @@ function selectProject(projectId) {
 
   selectedProjectContent.innerHTML = `
         <div class="selected-thumb">
-            <img src="https://d3pl0tx5n82s71.cloudfront.net/${projectId}.png" alt="${project.name}" onerror="this.remove();">
+            <img src="${CS.assets.thumbnailUrl(projectId)}" alt="${project.name}" onerror="this.remove();">
         </div>
         <div class="project-info">
             
@@ -252,7 +222,7 @@ function selectProject(projectId) {
 
 function shareProject(projectId) {
   alert(`Copied link to clipboard`);
-  const url = `https://collaborationstation.dev/room.html?project=${projectId}`; // Replace with your actual URL
+  const url = CS.site.url(`room.html?project=${projectId}`);
   navigator.clipboard
     .writeText(url)
     .then(() => {
@@ -297,7 +267,8 @@ async function addProject() {
   }
 
   try {
-    const response = await fetch(buildRoomDbUrl({ method: "new" }), {
+    const response = await CS.api.fetch("rooms", {
+      query: { method: "new" },
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -323,7 +294,7 @@ async function addProject() {
     };
     roomList.push(newRoomId);
 
-    await fetch(buildRoomDbUrl(), {
+    await CS.api.fetch("rooms", {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -350,8 +321,8 @@ async function ping() {
   try {
     console.log("Pinging metadata");
     console.log(sessionStorage.getItem("email"));
-    const response = await fetch(
-      `https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/ping`,
+    const response = await CS.api.fetch(
+      "users.ping",
       {
         method: "PATCH",
         headers: {
@@ -373,8 +344,8 @@ async function ping() {
 // Update user's projects in the database
 async function updateUserProjects(newRoomId) {
   try {
-    const response = await fetch(
-      "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/register",
+    const response = await CS.api.fetch(
+      "users",
       {
         method: "PATCH",
         headers: {
@@ -398,7 +369,7 @@ async function updateUserProjects(newRoomId) {
 
 async function openProject(projectId) {
   // modify editor permissions
-  await fetch(buildRoomDbUrl(), {
+  await CS.api.fetch("rooms", {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
@@ -478,10 +449,11 @@ function createProjectElement(project) {
     projectCard.appendChild(userBar);
   }
 
-  fetch(`https://d3pl0tx5n82s71.cloudfront.net/${project.room_id}.png`)
+  const thumbnailUrl = CS.assets.thumbnailUrl(project.room_id);
+  fetch(thumbnailUrl)
     .then((response) => {
       if (response.ok) {
-        projectCard.style.backgroundImage = `url(https://d3pl0tx5n82s71.cloudfront.net/${project.room_id}.png)`;
+        projectCard.style.backgroundImage = `url(${thumbnailUrl})`;
         projectCard.style.backgroundSize = "cover";
         projectCard.style.backgroundPosition = "center";
       }
@@ -593,20 +565,7 @@ function createPopupEffect(container) {
 }
 
 function populateUsernames() {
-  const getAllItemsUrl = new URL(
-    "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/getAllItems",
-  );
-  getAllItemsUrl.searchParams.set("user", "");
-  getAllItemsUrl.searchParams.set(
-    "email",
-    sessionStorage.getItem("email") || "",
-  );
-  getAllItemsUrl.searchParams.set(
-    "token",
-    sessionStorage.getItem("token") || "",
-  );
-
-  fetch(getAllItemsUrl.toString())
+  CS.api.fetch("users.list", { query: { user: "" } })
     .then((response) => response.json())
     .then((data) => {
       const users = data.requests;
@@ -744,8 +703,8 @@ async function joinExistingProject(project_id) {
   console.log("WOHOO");
 
   try {
-    const response = await fetch(
-      "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/register",
+    const response = await CS.api.fetch(
+      "users",
       {
         method: "PATCH",
         headers: {

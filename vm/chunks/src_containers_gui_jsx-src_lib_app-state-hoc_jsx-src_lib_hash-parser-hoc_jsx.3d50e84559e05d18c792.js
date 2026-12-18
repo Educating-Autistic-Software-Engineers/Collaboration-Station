@@ -5147,14 +5147,14 @@ class LibraryComponent extends react__WEBPACK_IMPORTED_MODULE_2__.Component {
       for (const costume of _this.props.data) {
         try {
           yield _this.fetchAndUploadWAV( // costume._md5,
-          "https://cdn.assets.scratch.mit.edu/internalapi/asset/".concat(costume._md5, "/get/"), "https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=" + costume._md5);
+          "https://cdn.assets.scratch.mit.edu/internalapi/asset/".concat(costume._md5, "/get/"), CS.api.url("scratch.images") + "?fileName=" + costume._md5);
         } catch (error) {
           console.error('Error:', error);
           return;
         }
       }
       return;
-      const res2 = fetch("https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/assetID", {
+      const res2 = fetch(CS.api.url("scratch.assetId"), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -13277,7 +13277,7 @@ class Blocks extends react__WEBPACK_IMPORTED_MODULE_4__.Component {
   }
   handleClick(e) {
     console.log("CLICKED", e.clientX, " ", e.clientY, " ", window.innerWidth, " ", window.innerHeight);
-    fetch('https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/mouse-click', {
+    fetch(CS.api.url("scratch.mouseClick"), {
       method: 'POST',
       body: JSON.stringify({
         user: _utils_AblyHandlers_jsx__WEBPACK_IMPORTED_MODULE_31__.name,
@@ -13752,7 +13752,7 @@ class Blocks extends react__WEBPACK_IMPORTED_MODULE_4__.Component {
       const costumeIndex = data.selectedIdx;
       const ext = isVector ? 'svg' : 'png';
       if (isVector) {
-        const resload = yield fetch("https://d3pl0tx5n82s71.cloudfront.net/".concat(md5, ".").concat(ext));
+        const resload = yield fetch(CS.assets.baseUrl().concat(md5, ".").concat(ext));
         const image = yield resload.text();
         console.log('recieved', image);
         _this4.props.vm.updateSvg(costumeIndex, image, rotationCenterX, rotationCenterY, data.editingTarget);
@@ -13763,13 +13763,13 @@ class Blocks extends react__WEBPACK_IMPORTED_MODULE_4__.Component {
         // for (let i = 0; i < uint8Array.length; i++) {
         //     binaryString += String.fromCharCode(uint8Array[i]);
         // }
-        const image = yield _this4.fetchAndConvertToImageData("https://d3pl0tx5n82s71.cloudfront.net/".concat(md5, ".").concat(ext));
+        const image = yield _this4.fetchAndConvertToImageData(CS.assets.baseUrl().concat(md5, ".").concat(ext));
         // console.log('recieved', image)
         // console.log("class", this.fetchAndConvertToImageData(binaryString))
         _this4.props.vm.updateBitmap(costumeIndex, image, rotationCenterX, rotationCenterY, 2 /* bitmapResolution */, data.editingTarget);
       }
 
-      // const res2 = await fetch("https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/assetID",{
+      // const res2 = await fetch(CS.api.url("scratch.assetId"),{
       //     method: 'POST',
       //     headers: {
       //         'Content-Type': 'application/json'
@@ -13945,7 +13945,7 @@ class Blocks extends react__WEBPACK_IMPORTED_MODULE_4__.Component {
           const imagename = _utils_AblyHandlers_jsx__WEBPACK_IMPORTED_MODULE_31__.inSpace + ".png";
           console.log("SAVEDTO", dataURI);
           console.log(imagename);
-          const resp = yield fetch("https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=" + imagename + "&cd=attachment", {
+          const resp = yield fetch(CS.api.url("scratch.images") + "?fileName=" + imagename + "&cd=attachment", {
             method: 'POST',
             headers: {
               'Accept': '*/*',
@@ -13980,7 +13980,7 @@ class Blocks extends react__WEBPACK_IMPORTED_MODULE_4__.Component {
       return;
     }
     console.log("posting'", data);
-    fetch('https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/blockPlacement', {
+    fetch(CS.api.url("logs.workspace"), {
       method: 'POST',
       body: JSON.stringify(data)
     }).then(resp => console.log('logged', resp));
@@ -14936,7 +14936,7 @@ class Blocks extends react__WEBPACK_IMPORTED_MODULE_4__.Component {
           fileContent = decodePng(costumeObject.asset.data);
           contentType = 'image/png';
         }
-        fetch("https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=" + md5 + "&cd=attachment", {
+        fetch(CS.api.url("scratch.images") + "?fileName=" + md5 + "&cd=attachment", {
           method: 'POST',
           headers: {
             'Accept': '*/*',
@@ -15295,7 +15295,7 @@ class Blocks extends react__WEBPACK_IMPORTED_MODULE_4__.Component {
       // const md5 = extractNumberFromUrl(url)
       // console.log("MD5", md5)
       // if (md5 != "-1") {
-      //     fetch(`http://scratch-images.s3-website.us-east-2.amazonaws.com/${md5}.svg`).then((response) => {"EARNERING", console.log(response)})
+      //     fetch(`${CS.assets.baseUrl()}${md5}.svg`).then((response) => {"EARNERING", console.log(response)})
       //     console.log(url)
       //     console.log(url, options)
       // }
@@ -16574,7 +16574,7 @@ class CostumeTab extends react__WEBPACK_IMPORTED_MODULE_0__.Component {
         //     contentType = 'image/png';
         // }
 
-        // const resp = await fetch("https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=" + md5 + "&cd=attachment", {
+        // const resp = await fetch(CS.api.url("scratch.images") + "?fileName=" + md5 + "&cd=attachment", {
         //     method: 'POST',
         //     headers: {
         //         'Accept': '*/*',
@@ -19003,7 +19003,7 @@ class PaintEditorWrapper extends react__WEBPACK_IMPORTED_MODULE_0__.Component {
         isVector: isVector,
         selectedIdx: _this.props.selectedCostumeIndex
       };
-      const targetURL = "https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=".concat(assetId, ".").concat(ext, "&cd=attachment");
+      const targetURL = CS.api.url("scratch.images") + "?fileName=".concat(assetId, ".").concat(ext, "&cd=attachment");
       const res = yield fetch(targetURL, {
         method: 'POST',
         headers: {
@@ -20299,7 +20299,7 @@ class SoundEditor extends react__WEBPACK_IMPORTED_MODULE_1__.Component {
   uploadSound(soundIndex, wavBuffer) {
     const sound = this.props.vm.editingTarget.sprite.sounds[soundIndex];
     const md5 = sound.md5;
-    const uploadApiUrl = "https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=" + md5;
+    const uploadApiUrl = CS.api.url("scratch.images") + "?fileName=" + md5;
     const base64String = btoa(String.fromCharCode(...new Uint8Array(wavBuffer)));
 
     // Upload the WAV to the upload API
@@ -21088,7 +21088,7 @@ class SoundTab extends react__WEBPACK_IMPORTED_MODULE_0__.Component {
           newSound.name = fileName;
           const data = _this.decodeWav(newSound.asset.data);
           console.log(data);
-          const resp = yield fetch("https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=" + newSound.md5 + "&cd=attachment", {
+          const resp = yield fetch(CS.api.url("scratch.images") + "?fileName=" + newSound.md5 + "&cd=attachment", {
             method: 'POST',
             headers: {
               'Accept': '*/*',
@@ -22886,7 +22886,7 @@ class TargetPane extends react__WEBPACK_IMPORTED_MODULE_1__.Component {
           fileContent = _this.decodePng(costume.asset.data);
           contentType = 'image/png';
         }
-        const resp = yield fetch("https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=" + md5 + "&cd=attachment", {
+        const resp = yield fetch(CS.api.url("scratch.images") + "?fileName=" + md5 + "&cd=attachment", {
           method: 'POST',
           headers: {
             'Accept': '*/*',
@@ -32568,7 +32568,7 @@ class Storage extends (scratch_storage__WEBPACK_IMPORTED_MODULE_0___default()) {
     var _this = this;
     return _asyncToGenerator(function* () {
       _this.assets = {};
-      // const response = await fetch("https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/assetID",{
+      // const response = await fetch(CS.api.url("scratch.assetId"),{
       //     method: 'GET'
       // })
       // const reader = response.body.getReader();
@@ -32635,10 +32635,10 @@ class Storage extends (scratch_storage__WEBPACK_IMPORTED_MODULE_0___default()) {
     // console.log(`${this.assetHost}/internalapi/${asset.assetId}.${asset.dataFormat}`)
     // return `${this.assetHost}/internalapi/${asset.assetId}.${asset.dataFormat}/get/`;
     // if (asset.dataFormat === "svg")
-    //     return "https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=390845c11df0924f3b627bafeb3f814e.svg"
-    // console.log(`https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=${asset.assetId}.${asset.dataFormat}`)
-    return "https://d3pl0tx5n82s71.cloudfront.net/".concat(asset.assetId, ".").concat(asset.dataFormat);
-    // return `https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/images?fileName=${asset.assetId}.${asset.dataFormat}`
+    //     return CS.api.url("scratch.images") + "?fileName=390845c11df0924f3b627bafeb3f814e.svg"
+    // console.log(`${CS.api.url("scratch.images")}?fileName=${asset.assetId}.${asset.dataFormat}`)
+    return CS.assets.baseUrl().concat(asset.assetId, ".").concat(asset.dataFormat);
+    // return `${CS.api.url("scratch.images")}?fileName=${asset.assetId}.${asset.dataFormat}`
   }
   getAssetCreateConfig(asset) {
     return {
@@ -37376,7 +37376,7 @@ const cursorColor = urlParams.get('color').toString();
 // the live value and its subscribers live in versionOffset.js.
 
 const ablyInstance = new ably__WEBPACK_IMPORTED_MODULE_1__.Realtime.Promise({
-  authUrl: "https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/ablyToken?name=" + name
+  authUrl: CS.api.url("realtime.token") + "?name=" + name
 });
 
 /***/ }),
@@ -37730,7 +37730,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 // metadata and the buffering state from here; blocks.jsx does the actual loading.
 
 
-const S3_STORAGE_URL = 'https://0dhyl8bktg.execute-api.us-east-2.amazonaws.com/scratchBlock/s3-storage';
+const S3_STORAGE_URL = CS.api.url("scratch.storage");
 
 /** How many saves either side of the one on screen to keep warm. */
 const PREFETCH_DEPTH = 2;

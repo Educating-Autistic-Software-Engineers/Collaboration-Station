@@ -1,56 +1,13 @@
 let rooms = [];
 
-function buildRoomDbUrl(extraParams = {}) {
-  const url = new URL(
-    "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/roomDB",
-  );
-  url.searchParams.set("user", sessionStorage.getItem("email") || "");
-  url.searchParams.set("token", sessionStorage.getItem("token") || "");
-
-  const normalizedParams = { ...extraParams };
-  const normalizedRoomId =
-    normalizedParams.roomId ??
-    normalizedParams.roomID ??
-    normalizedParams.room_id ??
-    normalizedParams.baseRoomId ??
-    normalizedParams.baseRoomid;
-
-  if (normalizedRoomId !== undefined && normalizedRoomId !== null) {
-    normalizedParams.roomId = normalizedRoomId;
-    delete normalizedParams.roomID;
-    delete normalizedParams.room_id;
-    delete normalizedParams.baseRoomId;
-    delete normalizedParams.baseRoomid;
-  }
-
-  Object.entries(normalizedParams).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      url.searchParams.set(key, String(value));
-    }
-  });
-
-  return url.toString();
-}
 
 console.log("HISDF");
 document.addEventListener("DOMContentLoaded", async () => {
-  const getAllItemsUrl = new URL(
-    "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/getAllItems",
-  );
-  getAllItemsUrl.searchParams.set(
-    "email",
-    sessionStorage.getItem("email") || "",
-  );
-  getAllItemsUrl.searchParams.set(
-    "token",
-    sessionStorage.getItem("token") || "",
-  );
-
-  const rest = await fetch(getAllItemsUrl.toString());
+  const rest = await CS.api.fetch("users.list");
   const res = await rest.json();
   let requests = res.requests;
 
-  const datresp = await fetch(buildRoomDbUrl());
+  const datresp = await CS.api.fetch("rooms");
   const roomsj = await datresp.json();
   rooms = roomsj.requests;
   const roomsd = JSON.parse(JSON.stringify(rooms));
@@ -202,7 +159,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   saveRoomsBtn.addEventListener("click", async () => {
     try {
-      const response = await fetch(buildRoomDbUrl(), {
+      const response = await CS.api.fetch("rooms", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -248,8 +205,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     try {
-      const response = await fetch(
-        "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/register",
+      const response = await CS.api.fetch(
+        "users",
         {
           method: "POST",
           headers: {

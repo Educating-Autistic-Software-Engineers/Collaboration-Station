@@ -10,9 +10,9 @@ form.addEventListener("submit", async (e) => {
   let hashedPassword = CryptoJS.SHA256(password).toString();
 
   try {
-    const response = await fetch(
-      `https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/register?email=${email}&hashedPassword=${hashedPassword}`,
-    );
+    const response = await CS.api.fetch("users", {
+      query: { email, hashedPassword },
+    });
     const data = await response.json();
     console.log(data);
     if (!data || !data.requestId) {

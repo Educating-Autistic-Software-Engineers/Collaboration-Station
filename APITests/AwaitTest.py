@@ -1,10 +1,14 @@
 import json
+import os
+
 import requests
 
-# 1. Define the API Gateway endpoint URL
-    
-
-url = "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/task-chat"
+# 1. Define the endpoint URL.
+# Set CS_CORE_API_URL to the same value as CS_CONFIG.services.core (or apiBaseUrl) in js/config.js.
+base_url = os.environ.get(
+    "CS_CORE_API_URL", "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1"
+).rstrip("/")
+url = f"{base_url}/task-chat"
 
 # 2. Define the payload matching the Bedrock Agent event structure
 payload = {

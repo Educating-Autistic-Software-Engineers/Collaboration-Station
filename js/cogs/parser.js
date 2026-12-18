@@ -1,6 +1,4 @@
 (function () {
-    const TASK_CHAT_ENDPOINT = 'https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/task-chat';
-
     class ScratchCodeParser {
         constructor() {
             this.isRunning = false;
@@ -106,7 +104,7 @@
                 taskMention +
                 `Code chunk: ${safeChunkText}`;
 
-            const response = await fetch(TASK_CHAT_ENDPOINT, {
+            const response = await CS.api.fetch('tasks.chat', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'text/plain'

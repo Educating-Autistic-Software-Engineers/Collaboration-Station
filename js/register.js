@@ -38,8 +38,8 @@ document.addEventListener("DOMContentLoaded", (event) => {
 
       // console.log("Request Body:", requestBody); // debugging
 
-      const response = await fetch(
-        "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/test",
+      const response = await CS.api.fetch(
+        "users.signup",
         {
           method: "POST",
           headers: {

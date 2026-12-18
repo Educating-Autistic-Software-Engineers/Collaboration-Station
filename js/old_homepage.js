@@ -84,7 +84,7 @@ async function checkEmail(email, password) {
     // });
 
     try {
-        const response = await fetch(`https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/register?email=${email}&password=${password}`);
+        const response = await CS.api.fetch('users', { query: { email, password } });
         
         sessionStorage.setItem('password',password);
 

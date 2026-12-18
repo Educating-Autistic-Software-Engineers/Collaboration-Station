@@ -108,9 +108,10 @@ class TasksManager {
 
   async loadInitialRoomTasks() {
     // Fetch batch tasks by id list
-    const response = await fetch(
-      "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/tasks?batchRequest=true",
+    const response = await CS.api.fetch(
+      "tasks",
       {
+        query: { batchRequest: "true" },
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -871,8 +872,8 @@ class TasksManager {
         sessionAttributes: {},
         promptSessionAttributes: {},
       };
-      const resp = await fetch(
-        "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/task-chat",
+      const resp = await CS.api.fetch(
+        "tasks.chat",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1139,8 +1140,8 @@ class TasksManager {
     };
 
     try {
-      const response = await fetch(
-        "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/task-chat",
+      const response = await CS.api.fetch(
+        "tasks.chat",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1315,8 +1316,8 @@ class TasksManager {
     console.log("Woot : " + taskId);
     if (!taskId) return;
     try {
-      await fetch(
-        "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/tasks",
+      await CS.api.fetch(
+        "tasks",
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -1338,8 +1339,8 @@ class TasksManager {
     const taskId = task.id || task.task_id;
     if (!taskId) return;
     try {
-      await fetch(
-        "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/tasks",
+      await CS.api.fetch(
+        "tasks",
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -1549,8 +1550,8 @@ class TasksManager {
     };
 
     try {
-      await fetch(
-        "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/tasks",
+      await CS.api.fetch(
+        "tasks",
         {
           method: "POST",
           headers: {
@@ -1667,8 +1668,8 @@ class TasksManager {
     // Send PATCH request for each task with its assigned users
     for (const [taskId, usersAssigned] of Object.entries(taskAssignments)) {
       try {
-        const response = await fetch(
-          "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/tasks",
+        const response = await CS.api.fetch(
+          "tasks",
           {
             method: "PATCH",
             headers: {

@@ -4,37 +4,6 @@ let onlineSet = new Set();
 let roomViewOnlyFlags = {};
 let sharedVcMode = false;
 
-function buildRoomDbUrl(extraParams = {}) {
-  const url = new URL(
-    "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/roomDB",
-  );
-  url.searchParams.set("user", sessionStorage.getItem("email") || "");
-  url.searchParams.set("token", sessionStorage.getItem("token") || "");
-
-  const normalizedParams = { ...extraParams };
-  const normalizedRoomId =
-    normalizedParams.roomId ??
-    normalizedParams.roomID ??
-    normalizedParams.room_id ??
-    normalizedParams.baseRoomId ??
-    normalizedParams.baseRoomid;
-
-  if (normalizedRoomId !== undefined && normalizedRoomId !== null) {
-    normalizedParams.roomId = normalizedRoomId;
-    delete normalizedParams.roomID;
-    delete normalizedParams.room_id;
-    delete normalizedParams.baseRoomId;
-    delete normalizedParams.baseRoomid;
-  }
-
-  Object.entries(normalizedParams).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      url.searchParams.set(key, String(value));
-    }
-  });
-
-  return url.toString();
-}
 
 async function showBreakoutRoomsPopup() {
   console.log("showing breakoutrooms");
@@ -44,7 +13,7 @@ async function showBreakoutRoomsPopup() {
   let editors = [];
   let baseRoomData = null;
   try {
-    const resp = await fetch(buildRoomDbUrl({ roomId: baseRoomId }));
+    const resp = await CS.api.fetch("rooms", { query: { roomId: baseRoomId } });
     if (resp.ok) {
       const data = await resp.json();
       baseRoomData = data && data.request ? data.request : data;
@@ -125,9 +94,9 @@ async function showBreakoutRoomsPopup() {
 
   // 4. Fetch existing breakout assignments
   const emails = POTENTIAL_MEMBERS.map((m) => m.email);
-  const batchResp = await fetch(
-    `https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/rooms/breakouts?room=${baseRoomId}&batch=${emails.join(",")}`,
-  );
+  const batchResp = await CS.api.fetch("rooms.breakouts", {
+    query: { room: baseRoomId, batch: emails.join(",") },
+  });
   const batchJson = await batchResp.json();
   const data = batchJson.assignments ?? batchJson;
   sharedVcMode = Boolean(batchJson.shared_vc);
@@ -142,7 +111,7 @@ async function showBreakoutRoomsPopup() {
   const roomSettingResponses = await Promise.all(
     Array.from({ length: roomCount }, (_, index) => {
       const breakoutId = index + 1;
-      return fetch(buildRoomDbUrl({ roomId: `${baseRoomId}:${breakoutId}` }))
+      return CS.api.fetch("rooms", { query: { roomId: `${baseRoomId}:${breakoutId}` } })
         .then((resp) => (resp.ok ? resp.json() : null))
         .catch(() => null);
     }),
@@ -541,7 +510,7 @@ async function saveBreakoutRooms() {
   let hasSaveFailure = false;
 
   try {
-    await fetch(buildRoomDbUrl(), {
+    await CS.api.fetch("rooms", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -554,8 +523,8 @@ async function saveBreakoutRooms() {
   }
 
   for (let roomnum = 1; roomnum <= currentRoomCount; roomnum++) {
-    const response = await fetch(
-      "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/rooms/breakouts",
+    const response = await CS.api.fetch(
+      "rooms.breakouts",
       {
         method: "POST",
         headers: {
@@ -582,8 +551,8 @@ async function saveBreakoutRooms() {
     for (const member of members) {
       assignedEmails.add(member.email);
 
-      const response = await fetch(
-        "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/rooms/breakouts",
+      const response = await CS.api.fetch(
+        "rooms.breakouts",
         {
           method: "POST",
           headers: {
@@ -612,8 +581,8 @@ async function saveBreakoutRooms() {
       continue;
     }
 
-    const response = await fetch(
-      "https://p497lzzlxf.execute-api.us-east-2.amazonaws.com/v1/rooms/breakouts",
+    const response = await CS.api.fetch(
+      "rooms.breakouts",
       {
         method: "POST",
         headers: {
